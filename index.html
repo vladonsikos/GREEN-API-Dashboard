@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREEN-API Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a5f2a 0%, #0d3d18 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #4ade80;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #86efac;
+            font-size: 1.1rem;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            color: #166534;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #bbf7d0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row, .methods-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .method-card {
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .method-card h3 {
+            color: #166534;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .method-input {
+            margin-bottom: 12px;
+        }
+
+        .method-input label {
+            display: block;
+            color: #374151;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .method-input input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .method-input input:focus {
+            outline: none;
+            border-color: #22c55e;
+        }
+
+        .response-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .response-header h3 {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+
+        .status-dot.success {
+            background: #22c55e;
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+        }
+
+        .status-dot.loading {
+            background: #f59e0b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .response-output {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response-output pre {
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 0;
+        }
+
+        .response-output .error {
+            color: #fca5a5;
+        }
+
+        .response-output .success {
+            color: #86efac;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #86efac;
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: #4ade80;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .clear-btn {
+            background: #64748b;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: auto;
+        }
+
+        .clear-btn:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <svg class="logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="45" fill="#22c55e"/>
+                <path d="M50 20C33.4 20 20 33.4 20 50C20 56.2 22 61.9 25.4 66.6L22 80L36 76.8C40.5 79.8 45.8 81.5 51.5 81.5C68.1 81.5 81.5 68.1 81.5 51.5C81.5 34.9 68.1 20 50 20Z" fill="white"/>
+                <path d="M65 58C64.5 57.7 61.5 56.2 61 56C60.5 55.8 60.1 55.7 59.7 56.2C59.3 56.7 58.2 58 57.8 58.4C57.4 58.8 57 58.9 56.5 58.6C53.8 57.3 51.1 55.6 49 53.4C47.2 51.4 45.8 49.1 44.9 46.6C44.7 46.1 44.9 45.7 45.3 45.3C45.7 44.9 46.1 44.5 46.5 44.1C46.9 43.7 47.1 43.3 47.3 42.8C47.5 42.3 47.4 41.8 47.2 41.4C47 41 45.8 38 45.3 36.7C44.9 35.5 44.4 35.6 44 35.6H42.6C42.1 35.6 41.4 35.8 40.7 36.5C40 37.2 38 39 38 43C38 47 41 51 41.5 51.6C42 52.2 47.2 60.4 55.3 63.8C57.2 64.6 58.7 65.1 59.9 65.5C61.8 66.1 63.5 66 64.8 65.7C66.3 65.3 69.3 63.8 69.9 62.1C70.5 60.4 70.5 59 70.3 58.6C70.1 58.2 69.6 58.1 69 57.8L65 58Z" fill="#22c55e"/>
+            </svg>
+            <h1>GREEN-API Dashboard</h1>
+            <p>Управление WhatsApp инстансом через API</p>
+        </div>
+
+        <!-- Параметры подключения -->
+        <div class="card">
+            <h2 class="card-title">🔐 Параметры подключения</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="idInstance">idInstance</label>
+                    <input type="text" id="idInstance" placeholder="Введите idInstance">
+                </div>
+                <div class="form-group">
+                    <label for="apiTokenInstance">ApiTokenInstance</label>
+                    <input type="password" id="apiTokenInstance" placeholder="Введите ApiTokenInstance">
+                </div>
+            </div>
+        </div>
+
+        <!-- Методы API -->
+        <div class="card">
+            <h2 class="card-title">📡 Методы API</h2>
+            <div class="methods-grid">
+                <!-- getSettings -->
+                <div class="method-card">
+                    <h3>⚙️ getSettings</h3>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin-bottom: 12px;">Получить настройки инстанса</p>
+                    <button class="btn btn-primary" onclick="getSettings()" id="btn-getSettings">Выполнить</button>
+                </div>
+
+                <!-- getStateInstance -->
+                <div class="method-card">
+                    <h3>📊 getStateInstance</h3>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin-bottom: 12px;">Получить состояние инстанса</p>
+                    <button class="btn btn-primary" onclick="getStateInstance()" id="btn-getStateInstance">Выполнить</button>
+                </div>
+
+                <!-- sendMessage -->
+                <div class="method-card">
+                    <h3>💬 sendMessage</h3>
+                    <div class="method-input">
+                        <label>Номер телефона (с @c.us)</label>
+                        <input type="text" id="messageChatId" placeholder="79991234567@c.us">
+                    </div>
+                    <div class="method-input">
+                        <label>Сообщение</label>
+                        <input type="text" id="messageText" placeholder="Привет!">
+                    </div>
+                    <button class="btn btn-primary" onclick="sendMessage()" id="btn-sendMessage">Отправить</button>
+                </div>
+
+                <!-- sendFileByUrl -->
+                <div class="method-card">
+                    <h3>📎 sendFileByUrl</h3>
+                    <div class="method-input">
+                        <label>Номер телефона (с @c.us)</label>
+                        <input type="text" id="fileChatId" placeholder="79991234567@c.us">
+                    </div>
+                    <div class="method-input">
+                        <label>URL файла</label>
+                        <input type="text" id="fileUrl" placeholder="https://example.com/image.jpg">
+                    </div>
+                    <div class="method-input">
+                        <label>Имя файла</label>
+                        <input type="text" id="fileName" placeholder="image.jpg">
+                    </div>
+                    <button class="btn btn-primary" onclick="sendFileByUrl()" id="btn-sendFileByUrl">Отправить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Поле ответа -->
+        <div class="card response-card">
+            <div class="response-header">
+                <h3>📝 Ответ API (только для чтения)</h3>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div class="status-indicator">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span id="statusText" style="color: #94a3b8;">Готов</span>
+                    </div>
+                    <button class="clear-btn" onclick="clearResponse()">Очистить</button>
+                </div>
+            </div>
+            <div class="response-output">
+                <pre id="responseOutput">Ответ методов будет отображаться здесь...</pre>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>
+                <a href="https://green-api.com" target="_blank">GREEN-API</a> | 
+                <a href="https://console.green-api.com" target="_blank">Личный кабинет</a> | 
+                <a href="https://green-api.com/docs/" target="_blank">Документация</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://api.green-api.com';
+
+        function getCredentials() {
+            const idInstance = document.getElementById('idInstance').value.trim();
+            const apiTokenInstance = document.getElementById('apiTokenInstance').value.trim();
+            
+            if (!idInstance || !apiTokenInstance) {
+                showError('Введите idInstance и ApiTokenInstance');
+                return null;
+            }
+            
+            return { idInstance, apiTokenInstance };
+        }
+
+        function setButtonLoading(buttonId, loading) {
+            const btn = document.getElementById(buttonId);
+            if (loading) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading-spinner"></span>Выполняется...';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = buttonId.includes('getSettings') || buttonId.includes('getStateInstance') 
+                    ? 'Выполнить' 
+                    : 'Отправить';
+            }
+        }
+
+        function setStatus(status, message) {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            
+            dot.className = 'status-dot';
+            
+            if (status === 'loading') {
+                dot.classList.add('loading');
+                text.textContent = message || 'Загрузка...';
+                text.style.color = '#fbbf24';
+            } else if (status === 'success') {
+                dot.classList.add('success');
+                text.textContent = message || 'Успешно';
+                text.style.color = '#22c55e';
+            } else if (status === 'error') {
+                dot.classList.add('error');
+                text.textContent = message || 'Ошибка';
+                text.style.color = '#ef4444';
+            } else {
+                text.textContent = message || 'Готов';
+                text.style.color = '#94a3b8';
+            }
+        }
+
+        function showResponse(data, isError = false) {
+            const output = document.getElementById('responseOutput');
+            const timestamp = new Date().toLocaleString('ru-RU');
+            
+            let content = `[${timestamp}]\n`;
+            content += JSON.stringify(data, null, 2);
+            
+            output.innerHTML = `<pre class="${isError ? 'error' : 'success'}">${escapeHtml(content)}</pre>`;
+        }
+
+        function showError(message) {
+            setStatus('error', message);
+            showResponse({ error: message }, true);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function clearResponse() {
+            document.getElementById('responseOutput').innerHTML = '<pre>Ответ методов будет отображаться здесь...</pre>';
+            setStatus('ready', 'Готов');
+        }
+
+        async function apiCall(method, endpoint, body = null) {
+            const creds = getCredentials();
+            if (!creds) return;
+
+            const buttonId = `btn-${method}`;
+            setButtonLoading(buttonId, true);
+            setStatus('loading', `Выполняется ${method}...`);
+
+            const url = `${API_BASE_URL}/waInstance${creds.idInstance}/${endpoint}/${creds.apiTokenInstance}`;
+
+            try {
+                const options = {
+                    method: body ? 'POST' : 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(url, options);
+                const data = await response.json();
+
+                if (response.ok) {
+                    setStatus('success', 'Успешно');
+                    showResponse(data);
+                } else {
+                    setStatus('error', `Ошибка: ${data.message || response.status}`);
+                    showResponse(data, true);
+                }
+            } catch (error) {
+                setStatus('error', 'Ошибка соединения');
+                showResponse({ error: error.message }, true);
+            } finally {
+                setButtonLoading(buttonId, false);
+            }
+        }
+
+        async function getSettings() {
+            await apiCall('getSettings', 'getSettings');
+        }
+
+        async function getStateInstance() {
+            await apiCall('getStateInstance', 'getStateInstance');
+        }
+
+        async function sendMessage() {
+            const chatId = document.getElementById('messageChatId').value.trim();
+            const message = document.getElementById('messageText').value.trim();
+
+            if (!chatId) {
+                showError('Введите номер телефона');
+                return;
+            }
+            if (!message) {
+                showError('Введите текст сообщения');
+                return;
+            }
+
+            await apiCall('sendMessage', 'sendMessage', {
+                chatId: chatId,
+                message: message
+            });
+        }
+
+        async function sendFileByUrl() {
+            const chatId = document.getElementById('fileChatId').value.trim();
+            const urlFile = document.getElementById('fileUrl').value.trim();
+            const fileName = document.getElementById('fileName').value.trim();
+
+            if (!chatId) {
+                showError('Введите номер телефона');
+                return;
+            }
+            if (!urlFile) {
+                showError('Введите URL файла');
+                return;
+            }
+            if (!fileName) {
+                showError('Введите имя файла');
+                return;
+            }
+
+            await apiCall('sendFileByUrl', 'sendFileByUrl', {
+                chatId: chatId,
+                urlFile: urlFile,
+                fileName: fileName
+            });
+        }
+
+        // Сохранение параметров в localStorage
+        document.getElementById('idInstance').addEventListener('input', function() {
+            localStorage.setItem('greenapi_idInstance', this.value);
+        });
+
+        document.getElementById('apiTokenInstance').addEventListener('input', function() {
+            localStorage.setItem('greenapi_apiTokenInstance', this.value);
+        });
+
+        // Восстановление параметров из localStorage
+        window.addEventListener('load', function() {
+            const savedId = localStorage.getItem('greenapi_idInstance');
+            const savedToken = localStorage.getItem('greenapi_apiTokenInstance');
+            
+            if (savedId) document.getElementById('idInstance').value = savedId;
+            if (savedToken) document.getElementById('apiTokenInstance').value = savedToken;
+        });
+    </script>
+</body>
+</html>
